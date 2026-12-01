@@ -1,5 +1,6 @@
-#include <stdio.h>
 #include <iostream>
+#include <locale>
+#include <stdio.h>
 #include <cstring>
 using namespace std;
 struct kniga{
@@ -18,7 +19,7 @@ int main(){
     cout << "Количество книг: ";
     cin >> n;
     cin.ignore();
-    for(int i = 0; i < n; ++i){
+    for(int i=0;i<n;i++){
         kniga a;
         cout << "Название: ";
         cin.getline(a.name, 100);
@@ -41,9 +42,9 @@ int main(){
         k++;
     fclose(f);
     if(k > 3){
-        for(int i =0;i<k-3; ++i)
-            y[i] =y[i+3];
-        k -=3;
+        for(int i=0;i<k-3;++i)
+            y[i]=y[i+3];
+        k--;
     }
     else
         k =0;
@@ -60,18 +61,18 @@ int main(){
     char o[100];
     cout << "Перед какой книгой вставить (название): ";
     cin.getline(o, 100);
-    int l= -1;
-    for(int i = 0; i < k; ++i){
+    int l= -999;
+    for(int i=0;i<k;++i){
         if(strcmp(y[i].name, o)==0){
             l = i;
             break;
         }
     }
-    if(l ==-1)
+    if(l ==-999)
         l = k;
-    for(int i = k; i > l; --i)
-        y[i] = y[i-1];
-    y[l] = b;
+    for(int i =k;i>l;--i)
+        y[i]=y[i-1];
+    y[l]=b;
     k++;
     f = fopen("main.txt","wb");
     if(f == NULL)
@@ -79,13 +80,13 @@ int main(){
     for(int i = 0; i < k; ++i)
         fwrite(&y[i],sizeof(kniga),1,f);
     fclose(f);
+    cout << endl;
     f = fopen("main.txt","rb");
     if(f == NULL)
         return 1;
     kniga a;
     while(fread(&a,sizeof(kniga),1,f)==1)
-        cout << "Название книги: " << a.name << endl << "Имя автора: " << a.author << endl << "Год выхода: " << a.god << endl << "Страниц: " << a.pages << endl;
-        cout << endl;
+        cout << "Название книги: " << a.name << endl << "Имя автора: " << a.author << endl << "Год выхода: " << a.god << endl << "Страниц: " << a.pages << endl << endl;
     fclose(f);
     return 0;
 }
