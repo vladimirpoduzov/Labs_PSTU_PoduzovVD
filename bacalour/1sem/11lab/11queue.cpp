@@ -15,14 +15,24 @@ struct Queue{
         string str;
         for(int i =1;i<=size;i++){
             cin >> str;
-            Pushback(queue,str);
+            PushBack(queue,str);
         }
         return queue;
     }
     bool QueueIsEmpty(Queue* queue){
         return queue->size==0;
     }
-    void Pushback(Queue* queue,string str){
+    void PushFront(Queue* queue, string str){
+        Node* newNode = new Node;
+        newNode->key = str;
+        newNode->next = queue->head;
+        queue->head = newNode;
+        if(queue->tail==nullptr){
+            queue->tail = newNode;
+        }
+        queue->size++;
+    }
+    void PushBack(Queue* queue,string str){
         if(!QueueIsEmpty(queue)){
             Node* newNode = new Node;
             queue->size++;
@@ -40,8 +50,14 @@ struct Queue{
         }
     }
     void Pop(Queue* queue){
+        if(QueueIsEmpty(queue)){
+            return;
+        }
         Node* temp=queue->head;
         queue->head=temp->next;
+        if(queue->head==nullptr){
+            queue->tail=nullptr;
+        }
         delete temp;
         queue->size--;
     }
@@ -52,7 +68,7 @@ struct Queue{
         int i = 1;
         while(i<=queue->size){
             if(queue->head->key!=k){
-                Pushback(queue,queue->head->key);
+                PushBack(queue,queue->head->key);
                 Pop(queue);
                 i++;
             }
@@ -61,20 +77,77 @@ struct Queue{
             }
         }
     }
-    void AddElem(Queue* queue,int count, int number){
+    void AddElem(Queue* queue,int r, int number){
         int i =1;
         while(i<number){
-            Pushback(queue,queue->head->key);
+            PushBack(queue,queue->head->key);
             Pop(queue);
             i++;
         }
         string key;
-        for(int j=1;j<=count;j++){
+        for(int j=1;j<=r;j++){
             cin >> key;
-            Pushback(queue,key);
+            PushBack(queue,key);
         }
-        for(i;i<=queue->size-count;i++){
-            Pushback(queue,queue->head->key);
+        for(i;i<=queue->size-r;i++){
+            PushBack(queue,queue->head->key);
+            Pop(queue);
+        }
+        show();
+    }
+    void sort(Queue* queue){
+        if(queue->head==nullptr||queue->head->next==nullptr){
+            return;
+        }
+        Node* sorted = nullptr;
+        Node* temp = queue->head;
+        while(temp!=nullptr){
+            Node* next = temp->next;
+            if(sorted==nullptr||sorted->key>=temp->key){
+                temp->next = sorted;
+                sorted = temp;
+            }
+            else{
+                Node* current = sorted;
+                while(current->next!=nullptr&&current->next->key<temp->key){
+                    current = current->next;
+                }
+                temp->next = current->next;
+                current->next = temp;
+            }
+            temp = next;
+        }
+        queue->head = sorted;
+        queue->tail = sorted;
+        while(queue->tail->next!=nullptr){
+            queue->tail = queue->tail->next;
+        }
+    }
+    void Erase(Queue* queue,int k,int r){
+        if(queue->size==0||k<0||k>=queue->size||r<=0){
+            return;
+        }
+        if(r>queue->size-k){
+            r=queue->size-k;
+        }
+        int i = 1;
+        while(i<=k){
+            PushBack(queue,queue->head->key);
+            Pop(queue);
+            i++;
+        }
+        for(int j=0;j<r;j++){
+            Pop(queue);
+        }
+        int remaining = queue->size-k;
+        for(i=0;i<remaining;i++){
+            PushBack(queue,queue->head->key);
+            Pop(queue);
+        }
+        show();
+    }
+    void delet(Queue* queue){
+        while(queue->head!=nullptr){
             Pop(queue);
         }
     }
@@ -84,36 +157,48 @@ struct Queue{
             cout << temp->key << " ";
             temp = temp->next;
         }
+        cout << endl;
     }
 };
 int main(){
-    int n;
+    int n,k,r;
+    string j;
     setlocale(LC_ALL,".65001");
     cin >> n;
     Queue s;
     for(int i = 0; i < n; ++i){
         string temp;
         cin >> temp;
-        s.Pushback(&s,temp);
+        s.PushBack(&s,temp);
     }
+    cout << "добавить элемент n в начало: " << endl;
+    cin >> j;
+    s.PushFront(&s,j);
     s.show();
-    string f;
-    cout << endl;
-    cin >> f;
-    s.Pushback(&s,f);
+    cout << "добавить элемент n в конец: " << endl;
+    cin >> j;
+    s.PushBack(&s,j);
     s.show();
-    cout << endl;
-    s.Pop(&s);
+    cout << "добавить по индексу k элемент n: " << endl;
+    cin >> k;
+    s.AddElem(&s,1,k+1);
+    cout << "добавить перед элементом с индексом k элемент n: " << endl;
+    cin >> k;
+    s.AddElem(&s,1,k+1);
+    cout << "добавить после элемента с индексом k элемент n: " << endl;
+    cin >> k;
+    s.AddElem(&s,1,k+2);
+    cout << "добавить r элементов, начиная с индекса k: " << endl;
+    cin >> r >> k;
+    s.AddElem(&s,r,k+1);
+    cout << "убрать r элементов, начиная с индекса k: " << endl;
+    cin >> r >> k;
+    s.Erase(&s,k,r);
+    cout << "сортированная очередь: " << endl;
+    s.sort(&s);
     s.show();
-    cout << endl;
-    int x,y;
-    cin >> x >> y;
-    s.AddElem(&s,x,y);
-    s.show();
-    cout << endl;
-    string z;
-    cin >> z;
-    s.RemoveElem(&s,z);
+    cout << "удалённая очередь " << endl;
+    s.delet(&s);
     s.show();
     return 0;
 }
