@@ -3,232 +3,245 @@
 using namespace std;
 struct Node{
     int data;
-    Node* next;
     Node* prev;
-    Node(int a){
-        data = a; 
-        next = nullptr; 
+    Node* next;
+    Node(int value){
+        next = nullptr;
         prev = nullptr;
+        data = value;
     }
 };
 struct List{
-    Node* head; 
+    Node* head;
     Node* tail;
-    int size = 0;
+    int size;
     List(){
-        head = nullptr; 
+        head = nullptr;
         tail = nullptr;
+        size = 0;
     }
-    void pushfront(int a){
-        Node* newNode = new Node(a);
-        if(head == nullptr){
-            head = newNode; 
-            tail = newNode;
+    void List::pushFront(int value){
+        Node* newNode = new Node(value);
+        newNode->next = head;
+        if(head!=nullptr){
+            head->prev=newNode;
         }
         else{
-            newNode->next = head;
-            head->prev = newNode;
-            head = newNode;
+            tail=newNode;
         }
+        head = newNode;
         size++;
     }
-    void pushback(int a){
-        Node* newNode = new Node(a);
-        if(tail == nullptr){
-            head = newNode; 
-            tail = newNode;
+    void List::pushBack(int value){
+        Node* newNode = new Node(value);
+        newNode->prev = tail;
+        if(tail!=nullptr){
+            tail->next=newNode;
         }
         else{
-            newNode->prev = tail;
-            tail->next = newNode;
-            tail = newNode;
+            head=newNode;
         }
+        tail = newNode;
         size++;
     }
-    void popback(){
-        if(tail == nullptr) 
+    void List::popFront(){
+        if(head==nullptr){
             return;
-        Node* newNode = tail;
-        tail = tail->prev;
-        if(tail == nullptr) 
-            head = nullptr;
-        else 
-            tail->next = nullptr;
-        delete newNode;
+        }
+        Node* temp = head;
+        head=head->next;
+        if(head!=nullptr){
+            head->prev=nullptr;
+        }
+        else{
+            tail=nullptr;
+        }
+        delete temp;
         size--;
     }
-    void popfront(){
-        if(head == nullptr) 
+    void List::popBack(){
+        if(head==nullptr){
             return;
-        Node* newNode = head;
-        head = head->next;
-        if(head == nullptr) 
-            tail = nullptr;
-        else 
-            head->prev = nullptr;
-        delete newNode;
+        }
+        Node* temp = tail;
+        tail=tail->prev;
+        if(tail!=nullptr){
+            tail->next=nullptr;
+        }
+        else{
+            head=nullptr;
+        }
+        delete temp;
         size--;
     }
-    Node* getAt(int n){
-        if(n < 0 || n >= size) 
+    Node* List::getAt(int k){
+        if(k<0||k>=size){
             return nullptr;
-        Node* newNode = head;
-        for(int i = 0; i < n; ++i) 
-            newNode = newNode->next;
-        return newNode;
+        }
+        Node* temp;
+        int i;
+        if(k<=size/2){
+            temp=head;
+            i=0;
+            while(i<k){
+                temp=temp->next;
+                i++;
+            }
+        }
+        else{
+            temp=tail;
+            i=size-1;
+            while(i>k){
+                temp=temp->prev;
+                i--;
+            }
+        }
+        return temp;
     }
-    void incert(int n, int a){
-        if(n < 0 || n > size){
-            cout << "Incorrect index" << endl; return; 
+    void List::insert(int k,int value){
+        Node* current=getAt(k-1);
+        if(current==nullptr){
+            return;
         }
-        if(n == 0){ 
-            pushfront(a); return; 
+        Node* newNode = new Node(value);
+        newNode->next=current->next;
+        newNode->prev = current;
+        if(current->next!=nullptr){
+            current->next->prev=newNode;
         }
-        Node* b = getAt(n-1);
-        Node* newNode = new Node(a);
-        newNode->prev = b;
-        newNode->next = b->next;
-        if(b->next == nullptr) 
-            tail = newNode;
-        else 
-            b->next->prev = newNode;
-        b->next = newNode;
+        else{
+            tail=newNode;
+        }
+        current->next=newNode;
         size++;
     }
-    void postincert(int n, int a){
-        if(n < 0 || n >= size){ 
-            cout << "Incorrect index" << endl; 
-            return; 
+    void List::erase(int k){
+        Node* current = getAt(k);
+        if(current==nullptr){
+            return;
         }
-        Node* b = getAt(n);
-        Node* newNode = new Node(a);
-        newNode->prev = b;
-        newNode->next = b->next;
-        if(b->next == nullptr) 
-            tail = newNode;
-        else 
-            b->next->prev = newNode;
-        b->next = newNode;
-        size++;
+        if(current->prev!=nullptr){
+            current->prev->next=current->next;
+        }
+        else{
+            head=current->next;
+        }
+        if(current->next!=nullptr){
+            current->next->prev=current->prev;
+        }
+        else{
+            tail=current->prev;
+        }
+        delete current;
+        size--;
     }
-    void previncert(int n, int a){
-        if(n < 0 || n >= size){ 
-            cout << "Incorrect index" << endl; 
-            return; 
-        }
-        if(n == 0){ 
-            pushfront(a); 
-            return; 
-        }
-        Node* b = getAt(n);
-        Node* newNode = new Node(a);
-        newNode->prev = b->prev;
-        newNode->next = b;
-        b->prev->next = newNode;
-        b->prev = newNode;
-        size++;
-    }
-    void incounter(){
-        for(Node* i = head; i != nullptr; i = i->next){
-            cout << i->data << " ";
+    void List::Show(){
+        Node* temp = head;
+        while(temp != nullptr){
+            cout << temp->data << " ";
+            temp = temp->next;
         }
         cout << endl;
     }
-    void newelements(int n, int k){
-        for(int i = 0; i < n; ++i){
-            int a; cin >> a;
-            incert(k, a); ++k;
+    void List::delet(){
+        Node* temp = head;
+        while(temp != nullptr){
+            Node* next = temp->next;
+            delete temp;
+            temp = next;
         }
+        head = nullptr;
+        tail = nullptr;
+        size = 0;
     }
-    void sort(){
-        if(head == nullptr || head->next == nullptr) 
+    void List::sort(){
+        if(head == nullptr || head->next == nullptr){
             return;
-        int* m = new int[size];
-        int j = 0, s = size;
-        for(Node* i = head; i != nullptr; i = i->next, ++j) 
-            m[j] = i->data;
-        for(int i = 0; i < s; ++i){
-            int min = m[i], n = i;
-            for(int j = i; j < s; ++j){
-                if(m[j] <= min){
-                    min = m[j]; n = j;
+        }
+        Node* sorted = nullptr;
+        Node* current = head;
+        while(current != nullptr){
+            Node* next = current->next;
+            if(sorted == nullptr || sorted->data >= current->data){
+                current->next = sorted;
+                if(sorted != nullptr){
+                    sorted->prev = current;
                 }
+                current->prev = nullptr;
+                sorted = current;
             }
-            m[n] = m[i];
-            m[i] = min;
+            else{
+                Node* temp = sorted;
+                while(temp->next != nullptr && temp->next->data < current->data){
+                    temp = temp->next;
+                }
+                current->next = temp->next;
+                if(temp->next != nullptr){
+                    temp->next->prev = current;
+                }
+                current->prev = temp;
+                temp->next = current;
+            }
+            current = next;
         }
-        for(int i = 0; i < s; ++i){
-            pushback(m[i]); 
-            popfront(); 
-            cout << m[i] << " ";
-        }
-        delete[] m;
-    }
-    void del(){
-        while(head != nullptr) 
-            popfront();
-    }
-    void delet(int count, int k){
-        Node* start = getAt(k);
-        if(start == nullptr){
-            cout << "Incorrect index" << endl;
-            return;
-        }
-        for(int i = 0; i < count && start != nullptr; ++i){
-            Node* todel = start;
-            start = start->next;
-            if(todel->prev == nullptr) 
-                head = start;
-            else 
-                todel->prev->next = start;
-            if(start == nullptr) 
-                tail = todel->prev;
-            else 
-                start->prev = todel->prev;
-            delete todel;
-            size--;
+        head = sorted;
+        tail = head;
+        while(tail->next != nullptr){
+            tail = tail->next;
         }
     }
 };
 int main(){
     setlocale(LC_ALL,".65001");
-    int n, k, count; 
+    int n, k, r, p; 
     cin >> n;
     List list;
     cout << "Вводим: ";
     for(int i = 0; i < n; ++i){
         int a; 
         cin >> a;
-        list.pushback(a);
+        list.pushBack(a);
     }
-    list.incounter();
-    cout << " добавим элемент в начало: "; 
+    list.Show();
+    cout << "добавим элемент в начало: "; 
     cin >> n;
-    list.pushfront(n);
-    list.incounter();
+    list.pushFront(n);
+    list.Show();
     cout << "добавим элемент в конец: "; 
     cin >> n;
-    list.pushback(n);
-    list.incounter();
-    cout << "добавим элемент перед элементом с индексом: "; 
+    list.pushBack(n);
+    list.Show();
+    cout << "добавим по индексу k элемент n: "; 
     cin >> k >> n;
-    list.previncert(k, n);
-    list.incounter();
-    cout << "добавим элемент после элемента с индексом: "; 
+    list.insert(k, n);
+    list.Show();
+    cout << "добавим перед элементом с индексом k элемент n: "; 
     cin >> k >> n;
-    list.postincert(k, n);
-    list.incounter();
-    cout << "удалим n элементов: "; 
-    cin >> count >> k;
-    list.delet(count, k);
-    list.incounter();
-    cout << "добавим n элементов: "; 
-    cin >> count >> k;
-    list.newelements(count, k);
-    list.incounter();
-    cout << "отсортированный список" << endl;
-    list.incounter();
+    list.insert(k, n);
+    list.Show();
+    cout << "добавим после элемента с индексом k элемент n: "; 
+    cin >> k >> n;
+    list.insert(k+1, n);
+    list.Show();
+    cout << "удалим r элементов, начиная с p: "; 
+    cin >> r >> p;
+    for(int i = 0; i < r; i++){
+        list.erase(p);
+        list.Show();
+    }
+    cout << "добавим r элементов, начиная с p: "; 
+    cin >> r >> p;
+    for(int i = 0; i < r; i++){
+        cin >> n;
+        list.insert(p,n);
+        p++;
+        list.Show();
+    }
+    cout << "отсортированный список ";
     list.sort();
-    list.del();
+    list.Show();
+    list.delet();
+    cout << "удалённый список ";
+    list.Show();
     return 0;
 }
